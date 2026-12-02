@@ -108,7 +108,7 @@ draw `λ = exp(σ·N(0,1))` the mean inflation is `E[g] = (1+e^{σ²/2})/2`.
 @misc{gauge2026,
   title  = {Continuous gauge symmetries, not just permutations, set the floor
             of weight-space interpolation barriers},
-  author = {Ronin},
+  author = {Independent},
   year   = {2026},
   note   = {Preprint}
 }

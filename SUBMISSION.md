@@ -4,9 +4,9 @@ Nothing here is executed automatically: publishing is a human decision.
 
 ## Before you upload
 
-- [ ] **Author name / affiliation.** `paper/main.tex` currently says
-      `Ronin`, `Independent`. Replace with whatever you want on the record.
-      arXiv is permanent; there is no "edit later" for authorship.
+- [x] **Author name / affiliation.** `paper/main.tex` says `Independent`, with
+      no email. If you later want a real name on the record, change it *before*
+      the arXiv submission: arXiv is permanent and authorship is not editable.
 - [ ] **Compile locally.** `pdflatex main && bibtex main && pdflatex main && pdflatex main`
       (twice more after bibtex). No TeX is installed on this host; use Overleaf
       or `nix shell nixpkgs#texlive.combined.scheme-medium -c pdflatex`.
