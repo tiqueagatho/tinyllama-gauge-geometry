@@ -1,0 +1,7 @@
+# CPU-only. Pinned to the versions actually used for the results in results/.
+torch==2.5.1
+transformers==4.46.3
+safetensors==0.4.5
+numpy==1.26.4
+psutil==7.2.2
+huggingface-hub>=0.26
