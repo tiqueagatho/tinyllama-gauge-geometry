@@ -23,6 +23,9 @@ done
 # dose-response / permutation accuracy / fine alpha sweep
 python src/plan3.py --phase all --blocks 3
 
+# cross-architecture control (GPT-2, post-norm LayerNorm)
+python src/plan4.py
+
 # tables + figures
 BASE_SF="$PWD/models/base/model.safetensors" \
 CHAT_SF="$PWD/models/chat/model.safetensors" \

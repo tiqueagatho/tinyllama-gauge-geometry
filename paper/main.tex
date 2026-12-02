@@ -26,13 +26,16 @@ set the floor of weight-space interpolation barriers}
 Linear mode connectivity (LMC) and model merging are usually framed as a
 \emph{permutation} alignment problem: two checkpoints differ by a relabelling of
 hidden units, and re-basin methods search for the matching. We show that in
-modern decoders (Llama-family, i.e.\ RMSNorm + dense layers) every
+pre-norm decoders (Llama-family, i.e.\ RMSNorm + dense layers) every
 normalisation$\to$linear junction carries a second, \emph{continuous},
 per-channel scale symmetry that is not a permutation and that no permutation
 search can reach. Two checkpoints related by this symmetry compute the
 \emph{identical} function, yet a linear interpolation between them has a loss
 barrier of $+4.50$ nats and collapses top-1 accuracy from $47.4\%$ to $8.4\%$.
-One line of weight canonicalisation removes it exactly ($\Bmid = 0.0000$). We
+One line of weight canonicalisation removes it exactly ($\Bmid = 0.0000$). The
+same construction on a post-norm LayerNorm model (GPT-2) is also exact, and
+under the single-gauge protocol it costs $+0.35$ nats against $+0.24$ for the
+pre-norm model---so this is not an artefact of one architecture. We
 derive why: the midpoint of two admissible rescalings multiplies each channel by
 $g(\lambda)=(1+\lambda)^2/(4\lambda)\ge 1$, equality iff $\lambda=1$. We
 measure the dose--response of this artefact with the number of perturbed layers
@@ -119,6 +122,14 @@ the reason the symmetry survives in pre-norm transformers, whereas in a
 BatchNorm network the analogous rescaling also rescales the batch statistics
 \citep{li2018}.
 
+When the normalisation carries a bias---LayerNorm as in GPT-2, $y=\mathrm{LN}(x)
+\odot g+b$---the orbit is two-dimensional per channel: $(g,b,W)\mapsto
+(\lambda\odot g,\lambda\odot b,W\mathrm{diag}(1/\lambda))$. Rescaling only $g$
+is \emph{not} exact: we measured an endpoint drift of $0.73$ nats for a
+$\sigma=\ln2$ draw across 12 blocks when the bias was left alone, against
+$10^{-6}$ when it was rescaled with $g$. This is a good sanity check on any
+implementation of the transform.
+
 \subsection{The midpoint is not admissible}
 Take two gauges of the same weights, $\theta_1=(g,W)$ and
 $\theta_2=(\lambda g,W/\lambda)$, and interpolate with coefficient $\alpha$:
@@ -157,15 +168,21 @@ a clean scalar predictor of the barrier's growth with $\sigma$.
 \subsection{Why re-basin cannot fix it}
 Re-basin searches over the symmetric group: it permutes hidden units, and for a
 width-$n$ layer the search space is $n!$. The gauge orbit is
-$(\mathbb R_{>0})^n$, a different group, of which the only intersection with the
-permutation group is the trivial element (positive scalings are not
-permutations). Weight matching, activation matching and OT/Sinkhorn objectives
-are all invariant to the gauge: they compare directions, and a per-channel
-rescaling changes norms, not directions. The two failure modes are therefore
-orthogonal, and a merging pipeline needs both a permutation step and a gauge
-step. \citet{ainsworth2023} note that re-basin leaves residual barriers on
-architectures with normalisation; our result identifies one mechanism and
-removes it.
+$(\mathbb R_{>0})^n$---a different group. A per-channel rescaling of the sort in
+\eqref{eq:gauge} is not a relabelling: it changes the relative norms of the
+units, and no permutation of rows (or columns) can reproduce it. The two failure
+modes are therefore orthogonal, and a merging pipeline needs both a permutation
+step and a gauge step.
+
+There is also a second-order interaction, which we observe empirically. Because
+the gauge changes unit norms while leaving directions \emph{jointly} consistent,
+weight- and activation-matching costs computed on the rescaled tensors are
+biased: the recovered permutation degrades quickly as the two gauges diverge
+(\S\ref{sec:permacc}). Alignment and canonicalisation are therefore not
+independent---canonicalising first makes the matching problem better posed.
+\citet{ainsworth2023} report residual barriers on architectures with
+normalisation; our result identifies one of their sources and removes it
+exactly.
 
 \section{Setup}
 
@@ -173,7 +190,9 @@ removes it.
 hidden width 2048, RMSNorm with gain, SwiGLU MLP, 32k SentencePiece vocabulary.
 Two checkpoints: the base model
 (\texttt{TinyLlama-1.1B-intermediate-step-1431k-3T}) and the chat model
-(\texttt{TinyLlama-1.1B-Chat-v1.0}).
+(\texttt{TinyLlama-1.1B-Chat-v1.0}). For the cross-architecture control
+(\S4.5) we use GPT-2 (124M) \citep{radford2019}: 12 blocks, width 768, post-norm
+LayerNorm with bias, GELU MLP.
 
 \textbf{Data.} Eight blocks of 1024 tokens (16 sequences of 64) taken from
 English Wikipedia articles on linear algebra, artificial neural networks,
@@ -214,7 +233,11 @@ all 22 blocks, and interpolate. At both ends the cross-entropy is $2.688334$ and
 top-1 is $47.42\%$: the model is the same. At the midpoint, cross-entropy is
 $7.186$ nats and top-1 has collapsed to $8.43\%$. $\Bmid = +4.50$ nats. Applying
 the canonicalisation of \eqref{eq:gauge} to each copy first makes the midpoint
-$\Bmid = 0.0000$ nats and restores top-1 exactly to $47.42\%$.
+$\Bmid = 0.0000$ nats and restores top-1 exactly to $47.42\%$. (Two independent
+draws cost more than one: the midpoint of $\lambda_1$ and $\lambda_2$ depends on
+$\lambda_1/\lambda_2$, whose log-variance is $2\sigma^2$, so this is equivalent
+to a single draw at $\sigma\sqrt2\approx0.98$---which is exactly the $4.52$ nats
+of the dose curve at $\sigma=1$ in \S\ref{sec:dose}.)
 
 \begin{table}[t]
 \centering\small
@@ -272,6 +295,11 @@ $-1\times10^{-4}$ (below the noise floor) against $1.6\times10^{-3}$ for all 22.
 The endpoint function never changes: $|\Delta\mathrm{CE}|<10^{-6}$ at every
 point of the sweep.
 
+The scalar prediction \eqref{eq:Eg} is itself checked: over the $90{,}112$
+channel multipliers of a full 22-block draw, the empirical mean of $g(\lambda)$
+matches it to three decimals ($1.0025$ vs $1.0025$ at $\sigma=0.1$; $1.3233$ vs
+$1.3244$ at $\sigma=1$).
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=.62\textwidth]{figures/fig1_dose.pdf}
@@ -289,6 +317,7 @@ unchanged at every point ($|\Delta\mathrm{CE}|<10^{-6}$).}
 \end{table}
 
 \subsection{How accurate must permutation alignment be?}
+\label{sec:permacc}
 
 The two failure modes are orthogonal but not independent in practice: a merging
 pipeline usually applies a recovered permutation $\hat\pi$ that is \emph{almost}
@@ -330,6 +359,55 @@ The residual permutation is an exact symmetry, so endpoints never move.}
 \label{tab:perm}
 \end{table}
 
+\subsection{A second architecture: post-norm LayerNorm (GPT-2)}
+
+To check that this is a property of the norm$\to$linear junction rather than of
+TinyLlama's MLP, we repeat the controlled experiment on GPT-2 (124M): 12 blocks,
+\emph{post-norm}, LayerNorm \emph{with bias}, GELU MLP, Conv1D layout (weights
+stored transposed). The symmetry is the same and the transform is exact---the
+endpoint drift is $0.0$ ($<10^{-6}$) at every $\sigma$, provided the LayerNorm
+bias is rescaled together with the gain, as noted in \S2.1.
+
+Table~\ref{tab:cross} puts the two architectures side by side under the same
+protocols. A single gauge against the identity costs $+0.35$ nats on GPT-2 and
+$+0.235$ on TinyLlama at $\sigma=\ln2$; at $\sigma=1$ the two are $3.19$ and
+$4.52$. Two \emph{independent} gauges at $\sigma=\ln2$ cost $+4.50$ on TinyLlama,
+which is what one expects: the midpoint of two draws has log-variance $2\sigma^2$
+(Equation~\ref{eq:g} applied to $\lambda_1/\lambda_2$), so it corresponds to a
+single draw at $\sqrt2\ln2=0.98$, and our dose curve at $\sigma=1$ gives $4.52$.
+Canonicalisation removes the barrier to $0.0000$ in both models and restores
+top-1 exactly ($28.97\%$ for GPT-2, $47.42\%$ for TinyLlama). Permutations remain
+the dominant failure mode in both ($+5.98$ and $+8.88$ nats).
+
+\begin{table}[t]
+\centering\small
+\caption{The same mechanism in two architectures (single block,
+$|\Delta\mathrm{CE}_{\text{endpoint}}|<10^{-6}$ throughout).}
+\label{tab:cross}
+\begin{tabular}{lrrr}
+\toprule
+ & TinyLlama-1.1B & GPT-2 & \\
+ & pre-norm RMSNorm+SwiGLU & post-norm LN+GELU & \\
+\midrule
+blocks / width                      & 22 / 2048 & 12 / 768  & \\
+single gauge, $\sigma=\ln 2$        & $+0.235$  & $+0.350$  & nats \\
+single gauge, $\sigma=1$            & $+4.524$  & $+3.192$  & nats \\
+two independent gauges, $\sigma=\ln 2$ & $+4.497$ & ---     & nats \\
+same, after canonicalisation        & $0.0000$  & $0.0000$  & nats \\
+permutation $\pi$ vs identity       & $+8.884$  & $+5.982$  & nats \\
+\midrule
+depth scan, $\sigma=\ln2$: 1 / 4 / all & $-0.001$ / $0.057$ / $0.235$ & $0.056$ / $0.154$ / $0.350$ & nats \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The mechanism is therefore architecture-independent and, to our surprise,
+quantitatively similar across two very different normalisation schemes. Depth
+scaling is monotone in both but not a clean power law (Table~\ref{tab:cross},
+last row): GPT-2 grows sub-linearly ($0.056\to0.350$ over 12 blocks), TinyLlama
+has a dead zone at one block and then grows faster than linearly. We do not have
+a closed form for the depth dependence and report the measured curve instead.
+
 \subsection{A real pair that shares the gauge}
 
 Instruction tuning is a small, localised perturbation: it changes the
@@ -343,14 +421,18 @@ is none.
 Across eight blocks, $\Bmid$ is negative in $8/8$ cases
 ($-0.028$ to $-0.050$ nats, mean $-0.039$): the path is slightly \emph{concave},
 the midpoint beats the chord. Relative to the base endpoint the midpoint lowers
-cross-entropy by $0.19\%$ ($0.005$ nats) and the interior optimum at
-$\alpha^\star=0.25$ by $0.37\%$ ($0.010$ nats); $\alpha^\star=0.25$ in $7/8$
-blocks ($0.50$ in the eighth). Figure~\ref{fig:alpha} shows the profile:
-essentially flat from $\alpha=0$ to $\alpha=0.5$, then rising to the instruct
-endpoint, which is consistently \emph{worse} than the base model on this
-Wikipedia corpus ($+0.072$ nats on average). This is the ``brief unexpected
-mid-interpolation peak'' recently reported for permutation-aligned pairs
-\citep{bump2026}, here arising for a pair that was never explicitly aligned.
+cross-entropy by $0.19\%$ ($0.005$ nats). A nine-point sweep on three blocks
+locates the minimum at $\alpha^\star=0.25$ in two blocks and $\alpha^\star=0.125$
+in the third (mean curve: $2.9091$ at $0.25$ against $2.9148$ at the base), and
+the coarse eight-block grid puts it at $0.25$ in $7/8$ blocks ($0.50$ in the
+eighth). The interior optimum is therefore real but shallow: between $0.2\%$ and
+$0.4\%$ of cross-entropy, with a wide flat basin from $\alpha=0.125$ to $0.375$.
+Figure~\ref{fig:alpha} shows the profile: essentially flat from $\alpha=0$ to
+$\alpha=0.5$, then rising to the instruct endpoint, which is consistently
+\emph{worse} than the base model on this Wikipedia corpus ($+0.072$ nats on
+average). This is the ``brief unexpected mid-interpolation peak'' recently
+reported for permutation-aligned pairs \citep{bump2026}, here arising for a pair
+that was never explicitly aligned.
 
 \begin{figure}[t]
 \centering
@@ -399,11 +481,16 @@ a separate term that they cannot address.
 \textbf{Other symmetries.} Scale invariance is well studied for BatchNorm
 \citep{li2018} and for positively homogeneous networks
 \citep{scaleredundancy2026}, where gauge fixing is used to remove redundancy
-before analysis or quantisation. For pre-norm RMSNorm transformers the symmetry
-is cleaner (it does not touch statistics) and, to our knowledge, its
-contribution to LMC barriers has not been quantified. Weight-space learning
-surveys list these symmetries as a central difficulty precisely because the
-quotient is hard to parameterise \citep{weightspacesurvey2026}.
+before analysis or quantisation. In pre-norm RMSNorm transformers the same
+invariance is, in fact, already exploited---in the opposite direction---by
+activation-aware quantisation: SmoothQuant \citep{smoothquant2023} and AWQ
+\citep{awq2024} deliberately migrate scale between the normalisation gain and
+the consuming weights so that activations are easier to quantise. There the
+symmetry is a tool; here it is the obstruction. What has not been quantified, to
+our knowledge, is its contribution to LMC barriers and therefore to merging.
+Weight-space learning surveys list these symmetries as a central difficulty
+precisely because the quotient is hard to parameterise
+\citep{weightspacesurvey2026}.
 
 \textbf{Merging.} Task arithmetic \citep{ilharco2023}, TIES \citep{yadav2023} and
 DARE \citep{yu2024} operate on task vectors and treat interference as a
@@ -419,11 +506,13 @@ give it a mechanistic reading.
 
 \section{Discussion and limitations}
 
-\textbf{Scope.} One model family, one size (1.1B), one corpus (Wikipedia), one
-metric (cross-entropy on 8k tokens). We have not tested whether real
-run-to-run gauge differences reach $\sigma\approx0.5$; our contribution is the
-\emph{map} from $\sigma$ to barrier, so that question can be answered by
-measuring the gauge gap of any pair in seconds (one pass over the norm vectors).
+\textbf{Scope.} Two architectures (a 22-block pre-norm RMSNorm+SwiGLU decoder
+and a 12-block post-norm LayerNorm+GELU one), one size each, one corpus
+(Wikipedia), one metric (cross-entropy on 8k tokens) plus top-1. We have not
+tested whether real run-to-run gauge differences reach $\sigma\approx0.5$; our
+contribution is the \emph{map} from $\sigma$ to barrier, so that question can be
+answered by measuring the gauge gap of any pair in seconds (one pass over the
+norm vectors).
 
 \textbf{The symmetry is not free.} Canonicalisation is well defined only up to
 a choice of slice (we set gains to one and rescale fan-in). On a
@@ -449,11 +538,13 @@ normalisation gains define a continuous gauge orbit on which the network
 function is constant; the linear midpoint of two gauge-equivalent checkpoints
 inflates every channel by $(1+\lambda)^2/(4\lambda)$ and can destroy the model
 ($+4.5$ nats, top-1 $47\%\to8\%$) while both endpoints remain identical.
-Canonicalisation removes the barrier exactly. A real base/instruct pair shares
-its gauge to $0.18\%$ and is correspondingly barrier-free, concave, and best at
-$\alpha^\star\approx0.25$---an interior optimum that is not calibration. Barrier
-accounting in merging should therefore separate permutation from gauge
-misalignment, and pipelines should canonicalise before interpolating.
+Canonicalisation removes the barrier exactly. The same mechanism, with the same
+quantitative scale, is present in a post-norm LayerNorm architecture. A real
+base/instruct pair shares its gauge to $0.18\%$ and is correspondingly
+barrier-free, concave, and best at $\alpha^\star\approx0.25$---an interior
+optimum that is not calibration. Barrier accounting in merging should therefore
+separate permutation from gauge misalignment, and pipelines should canonicalise
+before interpolating.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

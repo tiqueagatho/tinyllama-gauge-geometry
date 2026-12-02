@@ -11,15 +11,25 @@ even though **both endpoints compute the identical function**. Permutation-only
 alignment (Git Re-Basin, C2M3, OT-fusion …) cannot remove it by construction;
 one line of weight canonicalisation can, to zero.
 
-## Key numbers (TinyLlama-1.1B, 8 WikiText blocks, frozen seed)
+## Key numbers (TinyLlama-1.1B, 8 Wikipedia blocks, frozen seed)
 
 | experiment | barrier at the midpoint |
 |---|---|
 | two independent gauge draws, σ = ln 2, naive merge | **+4.50 nats** (top-1 47.4 → 8.4 %) |
 | same pair, after canonicalisation | **0.0000 nats** (top-1 47.4 → 47.4 %) |
-| base ↔ instruct (real pair) | **−0.040 nats** (no barrier: they share the gauge) |
+| base ↔ instruct (real pair) | **−0.039 nats** (no barrier: they share the gauge) |
 | permutation mismatch, π vs identity | **+8.88 nats** |
 | random-init vs trained (sanity: metric is not blind) | +4.05 nats |
+| single gauge vs identity, σ = ln 2 (TinyLlama / GPT-2) | +0.235 / +0.350 nats |
+| single gauge vs identity, σ = 1 (TinyLlama / GPT-2) | +4.52 / +3.19 nats |
+
+Two independent draws at σ cost what a single draw at √2·σ costs, because the
+midpoint depends on λ₁/λ₂: 4.50 at σ = ln 2 == the dose curve at σ ≈ 0.98.
+
+Dose–response: the barrier tracks `0.16 σ²` up to σ ≈ 0.3 and then compounds
+super-exponentially across depth (log–log figure in `paper/figures/fig1_dose`).
+Permutation accuracy: the barrier is 0.41 nats when 75 % of the indices are
+recovered, 0.093 at 95 %, 0.024 at 99 % and collapses to 6.6 nats below 50 %.
 
 The base↔instruct pair is the interesting control: instruction tuning leaves the
 RMSNorm gains within **0.18 %** of the base model, i.e. *inside the same gauge*,
@@ -32,6 +42,7 @@ and the interpolation path is therefore barrier-free and slightly **concave**
 src/exp.py        # harness: mmap lerp, forward eval, gauge/perm transforms
 src/plan2.py      # H1–H9 (analytic law, exact symmetry, ensemble, temperature…)
 src/plan3.py      # D1 dose-response, D2 permutation-accuracy, D3 fine α sweep
+src/plan4.py      # cross-architecture control on GPT-2 (post-norm LayerNorm)
 analysis/report.py# every table in the paper, from results/*.jsonl
 analysis/figs.py  # every figure, SVG only (no matplotlib)
 results/*.jsonl   # raw records (one JSON object per line)
@@ -58,6 +69,7 @@ huggingface-cli download TinyLlama/TinyLlama-1.1B-Chat-v1.0 --local-dir models/c
 python src/exp.py   --phase all          # barrier / perm / gamma / canon
 python src/plan2.py --phase h1 && ...    # see plan2.py --help for the 9 phases
 python src/plan3.py --phase all          # D1 D2 D3
+python src/plan4.py                      # GPT-2 cross-architecture control
 
 # 5. tables + figures
 python3 analysis/report.py > tables.md

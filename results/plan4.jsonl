@@ -1,0 +1,13 @@
+{"phase": "g0", "what": "baseline", "model": "gpt2", "block": "wiki_Large_language_model.txt@0", "ce": 4.256645, "top1": 28.9683}
+{"phase": "g1", "what": "endpoint_gauged", "dce": 0.0, "ce": 4.256645, "top1": 28.9683}
+{"phase": "g1", "what": "naive_mid", "ce_mid": 4.606192, "B_mid": 0.349547, "ce": 4.606192, "top1": 27.5794}
+{"phase": "g1", "what": "canon_mid", "ce_mid": 4.256645, "ce0": 4.256645, "B_mid": 0.0, "ce": 4.256645, "top1": 28.9683}
+{"phase": "g2", "sigma": 0.1, "dce_endpoint": 0.0, "B_mid": 0.000723, "top1_mid": 28.869, "g_mean": 1.00252}
+{"phase": "g2", "sigma": 0.25, "dce_endpoint": 0.0, "B_mid": 0.007874, "top1_mid": 29.2659, "g_mean": 1.015956}
+{"phase": "g2", "sigma": 0.5, "dce_endpoint": 0.0, "B_mid": 0.083789, "top1_mid": 29.0675, "g_mean": 1.066877}
+{"phase": "g2", "sigma": 0.693147, "dce_endpoint": 0.0, "B_mid": 0.349547, "top1_mid": 27.5794, "g_mean": 1.13625}
+{"phase": "g2", "sigma": 1.0, "dce_endpoint": 0.0, "B_mid": 3.191793, "top1_mid": 8.8294, "g_mean": 1.324655}
+{"phase": "g4", "n_layers": 1, "sigma": 0.693147, "dce_endpoint": 0.0, "B_mid": 0.056163, "top1_mid": 28.7698}
+{"phase": "g4", "n_layers": 4, "sigma": 0.693147, "dce_endpoint": 0.0, "B_mid": 0.154272, "top1_mid": 28.0754}
+{"phase": "g4", "n_layers": 12, "sigma": 0.693147, "dce_endpoint": 0.0, "B_mid": 0.349547, "top1_mid": 27.5794}
+{"phase": "g3", "what": "perm", "dce_endpoint": 0.0, "B_mid": 5.981919, "top1_mid": 1.7857}

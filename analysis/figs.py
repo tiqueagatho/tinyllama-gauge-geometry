@@ -246,31 +246,46 @@ def fig_perm():
 # --------------------------------------------------------------- fig 3
 def fig_alpha():
     r3 = load("plan3.jsonl")
-    rows = by(r3, "phase", "d3")
+    r1 = load("results.jsonl")
+    fine = by(r3, "phase", "d3")
+    coarse = by(r1, "phase", "barrier")
+    rows = fine if fine else coarse
     if not rows:
-        print("[fig3] sin datos d3")
+        print("[fig3] sin datos alpha")
         return
-    blocks = []
-    for r in rows:
-        if r["block"] not in blocks:
-            blocks.append(r["block"])
-    ys = [r["ce"] for r in rows]
+    ys = [r["ce"] for r in (fine + coarse)] or [r["ce"] for r in rows]
     lo, hi = min(ys), max(ys)
     if hi - lo < 1e-9:
         lo, hi = lo - 0.01, hi + 0.01
     pad = (hi - lo) * 0.10
+    span = hi - lo
+    raw = span / 4
+    mag = 10 ** math.floor(math.log10(raw)) if raw > 0 else 1e-3
+    step = next(m * mag for m in (1, 2, 2.5, 5, 10) if raw <= m * mag)
+    t0 = math.ceil((lo - pad) / step) * step
+    ticks, t = [], t0
+    while t <= hi + pad:
+        ticks.append(round(t, 6))
+        t += step
     p = Plot((0, 1), (lo - pad, hi + pad), "α   (0 = base, 1 = instruct)",
              "entropía cruzada (nats)",
              xticks=([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"]),
-             yticks=([round(lo + (hi - lo) * i / 4, 3) for i in range(5)]))
-    for b in blocks:
-        sub = sorted([r for r in rows if r["block"] == b], key=lambda r: r["alpha"])
+             yticks=(ticks, [f"{x:.3f}" for x in ticks]))
+    # lineas finas: los 8 bloques de la rejilla gruesa (si existen)
+    thin = coarse if coarse else fine
+    thin_blocks = []
+    for r in thin:
+        if r["block"] not in thin_blocks:
+            thin_blocks.append(r["block"])
+    for b in thin_blocks:
+        sub = sorted([r for r in thin if r["block"] == b], key=lambda r: r["alpha"])
         p.series([r["alpha"] for r in sub], [r["ce"] for r in sub],
-                 "#c8c8c8", None, marker=None, width=1.0)
-    alphas = sorted({r["alpha"] for r in rows})
-    mean = [sum(r["ce"] for r in rows if r["alpha"] == a) /
-            len([r for r in rows if r["alpha"] == a]) for a in alphas]
-    p.series(alphas, mean, PALETTE[0], "media de 8 bloques", width=2.4)
+                 "#d2d2d2", None, marker=None, width=1.0)
+    # media gruesa: media por alpha sobre todos los registros disponibles
+    alphas = sorted({r["alpha"] for r in thin})
+    mean = [sum(r["ce"] for r in thin if r["alpha"] == a) /
+            len([r for r in thin if r["alpha"] == a]) for a in alphas]
+    p.series(alphas, mean, PALETTE[0], f"media de {len(thin_blocks)} bloques", width=2.4)
     p.vline(0.25)
     write("fig3_alpha.svg", p.render("tl"))
 
