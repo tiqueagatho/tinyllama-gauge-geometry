@@ -1,0 +1,142 @@
+\begin{thebibliography}{21}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ainsworth et~al.(2023)Ainsworth, Hayase, and Srinivasa]{ainsworth2023}
+Samuel~K. Ainsworth, Jonathan Hayase, and Siddhartha Srinivasa.
+\newblock Git re-basin: Merging models modulo permutation symmetries.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Alt{\i}nta{\c{s}} and Bachmann(2023)]{disentangling2023}
+G{\"u}l~Sena Alt{\i}nta{\c{s}} and Gregor Bachmann.
+\newblock Disentangling linear mode connectivity.
+\newblock \emph{arXiv preprint arXiv:2312.09832}, 2023.
+
+\bibitem[B{\"u}rgin et~al.(2026)B{\"u}rgin, Herbst, Lin, and
+  Jegelka]{identifiability2026}
+Vincent B{\"u}rgin, Daniel Herbst, Ya-Wei~Eileen Lin, and Stefanie Jegelka.
+\newblock Beyond structural symmetries: Linear mode connectivity via neuron
+  identifiability.
+\newblock \emph{arXiv preprint arXiv:2606.04754}, 2026.
+
+\bibitem[Entezari et~al.(2022)Entezari, Sedghi, Saukh, and
+  Neyshabur]{entezari2022}
+Rahim Entezari, Hanie Sedghi, Olga Saukh, and Behnam Neyshabur.
+\newblock The role of permutation invariance in linear mode connectivity of
+  neural networks.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Frankle et~al.(2020)Frankle, Dziugaite, Roy, and Carbin]{frankle2020}
+Jonathan Frankle, Gintare~Karolina Dziugaite, Daniel~M. Roy, and Michael
+  Carbin.
+\newblock Linear mode connectivity and the lottery ticket hypothesis.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2020.
+
+\bibitem[Han et~al.(2026)Han, Wang, Zhao, Zhang, Li, Borth, Yu, Maron, Ye, Yin,
+  and Neri]{weightspacesurvey2026}
+Xiaolong Han, Zehong Wang, Bo~Zhao, Binchi Zhang, Jundong Li, Damian Borth,
+  Rose Yu, Haggai Maron, Yanfang Ye, Lu~Yin, and Ferrante Neri.
+\newblock A survey of weight space learning: Understanding, representation, and
+  generation.
+\newblock \emph{arXiv preprint arXiv:2603.10090}, 2026.
+
+\bibitem[Ilharco et~al.(2023)Ilharco, Ribeiro, Wortsman, Gururangan, Schmidt,
+  Hajishirzi, and Farhadi]{ilharco2023}
+Gabriel Ilharco, Marco~Tulio Ribeiro, Mitchell Wortsman, Suchin Gururangan,
+  Ludwig Schmidt, Hannaneh Hajishirzi, and Ali Farhadi.
+\newblock Editing models with task arithmetic.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Kiss et~al.(2026)Kiss, Muntag, Csisz{\'a}rik, and Varga]{bump2026}
+Melinda~Fl{\'o}ra Kiss, M{\'a}rton Muntag, Adri{\'a}n Csisz{\'a}rik, and
+  D{\'a}niel Varga.
+\newblock {BUMP}: Brief unexpected mid-interpolation peak.
+\newblock \emph{arXiv preprint arXiv:2611.08182}, 2026.
+
+\bibitem[Li et~al.(2018)Li, Xu, Taylor, Studer, and Goldstein]{li2018}
+Hao Li, Zheng Xu, Gavin Taylor, Christoph Studer, and Tom Goldstein.
+\newblock Visualizing the loss landscape of neural nets.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2018.
+
+\bibitem[Li and Shen(2026)]{lischen2026}
+Tianyi Li and Zhiqiang Shen.
+\newblock Scaling linear mode connectivity and merging to billion parameter
+  pretrained transformers.
+\newblock \emph{arXiv preprint arXiv:2606.23607}, 2026.
+
+\bibitem[Li et~al.(2024)Li, Li, Lin, Shen, Xiao, Guo, Lin, and
+  Wu]{neuronalign2024}
+Zexi Li, Zhiqi Li, Jie Lin, Tao Shen, Jun Xiao, Yike Guo, Tao Lin, and Chao Wu.
+\newblock Improving model fusion by training-time neuron alignment with fixed
+  neuron anchors.
+\newblock \emph{arXiv preprint arXiv:2402.01342}, 2024.
+
+\bibitem[Lin et~al.(2024)Lin, Tang, Tang, Yang, Dang, Gan, and Han]{awq2024}
+Ji~Lin, Jiaming Tang, Haotian Tang, Shang Yang, Xingyu Dang, Chuang Gan, and
+  Song Han.
+\newblock {AWQ}: Activation-aware weight quantization for on-device {LLM}
+  compression and acceleration.
+\newblock In \emph{Conference on Machine Learning and Systems (MLSys)}, 2024.
+
+\bibitem[Qu and Horvath(2024)]{vanishfeat2024}
+Xingyu Qu and Samuel Horvath.
+\newblock Vanishing feature: Diagnosing model merging and beyond.
+\newblock \emph{arXiv preprint arXiv:2402.05966}, 2024.
+
+\bibitem[Radford et~al.(2019)Radford, Wu, Child, Luan, Amodei, and
+  Sutskever]{radford2019}
+Alec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, and Ilya
+  Sutskever.
+\newblock Language models are unsupervised multitask learners.
+\newblock \emph{OpenAI technical report}, 2019.
+
+\bibitem[Singh and Jaggi(2020)]{singh2020}
+Sidak~Pal Singh and Martin Jaggi.
+\newblock Model fusion via optimal transport.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2020.
+
+\bibitem[Terin(2026)]{scaleredundancy2026}
+Rodrigo~Carmo Terin.
+\newblock Scale redundancy and soft gauge fixing in positively homogeneous
+  neural networks.
+\newblock \emph{arXiv preprint arXiv:2602.14729}, 2026.
+
+\bibitem[Wu et~al.(2025)Wu, Yang, Li, Hu, Wu, Wong, and Yang]{shadowft2025}
+Taiqiang Wu, Runming Yang, Jiayi Li, Pengfei Hu, Yik-Chung Wu, Ngai Wong, and
+  Yujiu Yang.
+\newblock {Shadow-FT}: Tuning instruct model via training on paired base model.
+\newblock \emph{arXiv preprint arXiv:2505.12716}, 2025.
+
+\bibitem[Xiao et~al.(2023)Xiao, Lin, Seznec, Wu, Demouth, and
+  Han]{smoothquant2023}
+Guangxuan Xiao, Ji~Lin, Mickael Seznec, Hao Wu, Julien Demouth, and Song Han.
+\newblock {SmoothQuant}: Accurate and efficient post-training quantization for
+  large language models.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2023.
+
+\bibitem[Yadav et~al.(2023)Yadav, Tam, Choshen, Raffel, and Bansal]{yadav2023}
+Prateek Yadav, Derek Tam, Leshem Choshen, Colin Raffel, and Mohit Bansal.
+\newblock {TIES}-merging: Resolving interference when merging models.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2023.
+
+\bibitem[Yu et~al.(2024)Yu, Yu, Yu, Huang, and Li]{yu2024}
+Le~Yu, Bowen Yu, Haiyang Yu, Fei Huang, and Yongbin Li.
+\newblock Language models are super mario: Absorbing abilities from homologous
+  models as a free lunch.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2024.
+
+\bibitem[Zhang et~al.(2024)Zhang, Zeng, Wang, and Lu]{tinyllama}
+Peiyuan Zhang, Guangtao Zeng, Tianduo Wang, and Wei Lu.
+\newblock {TinyLlama}: An open-source small language model.
+\newblock \emph{arXiv preprint arXiv:2401.02385}, 2024.
+
+\end{thebibliography}

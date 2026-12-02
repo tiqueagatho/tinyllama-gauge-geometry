@@ -288,7 +288,7 @@ def write_latex():
         sigmas = sorted({r["sigma"] for r in rows})
         layers = sorted({r["n_layers"] for r in rows})
         lines = [r"\begin{tabular}{l" + "r" * len(sigmas) + "}", r"\toprule",
-                 "capas & " + " & ".join(f"$\\sigma={s:.2f}$" for s in sigmas) + r" \\",
+                 "blocks & " + " & ".join(f"$\\sigma={s:.2f}$" for s in sigmas) + r" \\",
                  r"\midrule"]
         for nl in layers:
             cells = []

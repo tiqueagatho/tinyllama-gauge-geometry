@@ -206,20 +206,20 @@ def fig_dose():
     layers = sorted({r["n_layers"] for r in rows})
     pos = [r["B_mid"] for r in rows if r["B_mid"] > 0]
     ymax = max(pos) * 3 if pos else 1.0
-    p = Plot((0.02, 1.0), (1e-5, ymax), "σ (escala del gauge, log-normal)",
-             "B medio (nats)", logx=True, logy=True,
+    p = Plot((0.02, 1.0), (1e-5, ymax), "σ (gauge scale, log-normal)",
+             "B_mid (nats)", logx=True, logy=True,
              xticks=([0.02, 0.05, 0.1, 0.25, 0.5, 1.0],
                      ["0.02", "0.05", "0.1", "0.25", "0.5", "1"]),
              yticks=([1e-4, 1e-3, 1e-2, 1e-1, 1.0]))
     # guia B = 0.16 σ² (ajustada a σ<=0.1, 22 capas)
     sig = [0.02 * (1.5 ** i) for i in range(1, 14)]
-    p.series(sig, [0.16 * s * s for s in sig], "#999", "guía 0.16 σ²",
+    p.series(sig, [0.16 * s * s for s in sig], "#999", "guide 0.16 σ²",
              marker="line", width=1.2, dash="5,4")
     for i, nl in enumerate(layers):
         sub = sorted([r for r in rows if r["n_layers"] == nl], key=lambda r: r["sigma"])
         mk = {1: "o", 4: "s", 11: "^", 22: "d"}.get(nl, "o")
         p.series([r["sigma"] for r in sub], [r["B_mid"] for r in sub],
-                 PALETTE[i % len(PALETTE)], f"{nl} capas", marker=mk)
+                 PALETTE[i % len(PALETTE)], f"{nl} block" + ("s" if nl > 1 else ""), marker=mk)
     write("fig1_dose.svg", p.render("tl"))
 
 
@@ -233,8 +233,8 @@ def fig_perm():
     rows = sorted(rows, key=lambda r: r["f_real"])
     pos = [r["B_mid"] for r in rows if r["B_mid"] > 0]
     ymax = (max(pos) * 1.6) if pos else 1.0
-    p = Plot((0, 1.02), (1e-4, ymax), "fracción de índices de π recuperada",
-             "B medio (nats)", logy=True,
+    p = Plot((0, 1.02), (1e-4, ymax), "fraction of π indices recovered",
+             "B_mid (nats)", logy=True,
              xticks=([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"]),
              yticks=([1e-3, 1e-2, 1e-1, 1.0, 10.0]))
     p.series([r["f_real"] for r in rows], [r["B_mid"] for r in rows],
@@ -268,7 +268,7 @@ def fig_alpha():
         ticks.append(round(t, 6))
         t += step
     p = Plot((0, 1), (lo - pad, hi + pad), "α   (0 = base, 1 = instruct)",
-             "entropía cruzada (nats)",
+             "cross-entropy (nats)",
              xticks=([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"]),
              yticks=(ticks, [f"{x:.3f}" for x in ticks]))
     # lineas finas: los 8 bloques de la rejilla gruesa (si existen)
@@ -285,7 +285,7 @@ def fig_alpha():
     alphas = sorted({r["alpha"] for r in thin})
     mean = [sum(r["ce"] for r in thin if r["alpha"] == a) /
             len([r for r in thin if r["alpha"] == a]) for a in alphas]
-    p.series(alphas, mean, PALETTE[0], f"media de {len(thin_blocks)} bloques", width=2.4)
+    p.series(alphas, mean, PALETTE[0], f"mean of {len(thin_blocks)} blocks", width=2.4)
     p.vline(0.25)
     write("fig3_alpha.svg", p.render("tl"))
 
@@ -301,7 +301,7 @@ def fig_h4():
     bn = naive[0.5]["ce"] - naive[0.0]["ce"]
     bc = canon[0.5]["ce"] - canon[0.0]["ce"]
     ymax = max(bn, bc, 0.1) * 1.3
-    p = Plot((0, 1), (0, ymax), "", "B medio (nats)", w=310, h=255,
+    p = Plot((0, 1), (0, ymax), "", "B_mid (nats)", w=310, h=255,
              yticks=([round(ymax * i / 4, 1) for i in range(5)]))
     for i, (lab, val, col) in enumerate([("naive", bn, PALETTE[1]),
                                          ("canonicalised", bc, PALETTE[3])]):

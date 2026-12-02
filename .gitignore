@@ -3,3 +3,9 @@ models/
 __pycache__/
 *.pyc
 *.png
+*.aux
+*.log
+*.blg
+*.out
+*.toc
+*.synctex.gz

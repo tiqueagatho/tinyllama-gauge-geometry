@@ -188,11 +188,11 @@ exactly.
 
 \textbf{Model.} TinyLlama-1.1B \citep{tinyllama} in fp32 on CPU: 22 blocks,
 hidden width 2048, RMSNorm with gain, SwiGLU MLP, 32k SentencePiece vocabulary.
-Two checkpoints: the base model
-(\texttt{TinyLlama-1.1B-intermediate-step-1431k-3T}) and the chat model
-(\texttt{TinyLlama-1.1B-Chat-v1.0}). For the cross-architecture control
-(\S4.5) we use GPT-2 (124M) \citep{radford2019}: 12 blocks, width 768, post-norm
-LayerNorm with bias, GELU MLP.
+Two checkpoints: the TinyLlama-1.1B base model
+(\texttt{intermediate-1431k-3T}) and \texttt{TinyLlama-1.1B-Chat} (v1.0); the
+exact Hub identifiers are in the released artefact. For the
+cross-architecture control (\S4.5) we use GPT-2 (124M) \citep{radford2019}:
+12 blocks, width 768, post-norm LayerNorm with bias, GELU MLP.
 
 \textbf{Data.} Eight blocks of 1024 tokens (16 sequences of 64) taken from
 English Wikipedia articles on linear algebra, artificial neural networks,
@@ -203,8 +203,7 @@ is teacher-forced with 63 predictions per sequence.
 $\Bmid = \mathrm{CE}(\tfrac12(\theta_0+\theta_1)) -
 \tfrac12(\mathrm{CE}(\theta_0)+\mathrm{CE}(\theta_1))$, i.e.\ the deviation of
 the midpoint from the chord. $\Bmid<0$ means the path is concave (the midpoint
-is better than the chord); $\Bmid>0$ is a barrier. All figures report whichever
-end is worse as the reference where an endpoint is degenerate.
+is better than the chord); $\Bmid>0$ is a barrier.
 
 \textbf{Interpolation} is done in the coordinates of the two safetensors files,
 per tensor, in fp32, with no re-scaling, unless a canonicalisation is applied
@@ -242,7 +241,9 @@ of the dose curve at $\sigma=1$ in \S\ref{sec:dose}.)
 \begin{table}[t]
 \centering\small
 \caption{Barrier at the midpoint for controlled pairs of the \emph{same} model.
-All endpoint functions are identical; only coordinates differ.}
+All endpoint functions are identical; only coordinates differ. For the real
+base/instruct pair the two endpoints are not equal, so top-1 is given as
+base\,/\,instruct.}
 \label{tab:main}
 \begin{tabular}{lrrr}
 \toprule
@@ -263,9 +264,10 @@ base$\leftrightarrow$instruct (real pair)                   & $-0.039$ & $49.0/4
 \begin{figure}[t]
 \centering
 \includegraphics[width=.42\textwidth]{figures/fig4_h4.pdf}
-\caption{The barrier produced \emph{purely} by coordinate choice. Left: naive
-merge of two gauges of one checkpoint. Right: the same pair after
-canonicalisation. Both endpoints compute the identical function.}
+\caption{The barrier produced \emph{purely} by coordinate choice: naive merge of
+two gauges of one checkpoint (left bar) against the same pair after
+canonicalisation (right bar). Both endpoints compute the identical function,
+so the whole gap is bookkeeping.}
 \label{fig:h4}
 \end{figure}
 
@@ -473,11 +475,15 @@ both the diagnostic and the transform.
 \textbf{LMC and re-basin.} \citet{frankle2020} and \citet{entezari2022}
 established that SGD solutions are often linearly connected after permutation;
 \citet{ainsworth2023} made the matching practical with weight/activation matching
-and OT, and \citet{singh2020} introduced the OT formulation. Follow-ups refine
-the matching \citep{neuronalign2024,rethink2024,identifiability2026} and scale it
-to billion-parameter transformers \citep{lischen2026}. These methods are
-permutation methods; our result is that a second, continuous symmetry contributes
-a separate term that they cannot address.
+and OT, and \citet{singh2020} introduced the OT formulation. The barrier measure
+itself has been refined to separate interpolation from feature misalignment
+\citep{disentangling2023}. Follow-ups refine
+the matching \citep{neuronalign2024} or diagnose its failure modes
+\citep{vanishfeat2024}, sharpen the notion of neuron identifiability
+\citep{identifiability2026}, and scale merging to billion-parameter transformers
+\citep{lischen2026}. These methods are permutation methods; our result is that a
+second, continuous symmetry contributes a separate term that they cannot
+address.
 
 \textbf{Other symmetries.} Scale invariance is well studied for BatchNorm
 \citep{li2018} and for positively homogeneous networks
