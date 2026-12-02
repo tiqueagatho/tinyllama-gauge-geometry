@@ -45,8 +45,9 @@ leaves the RMSNorm gains within $0.18\%$ of the base model, i.e.\ \emph{inside
 the same gauge}, and indeed the base$\leftrightarrow$instruct path has no
 barrier at all ($\Bmid<0$ in 8/8 blocks, a slightly concave path with an
 interior optimum at $\alpha^\star\!\approx\!0.25$). The usual explanation for
-that optimum---logit calibration---is falsified ($R^2\le 0.06$); error
-diversity on disagreeing tokens survives ($+1.5$\,pp). Our point is
+that optimum---logit calibration---is falsified ($R^2\le0.1$); the only surviving
+explanation is error diversity on disagreeing tokens ($+1.5$\,pp, at the edge of
+significance). Our point is
 methodological: barrier accounting in merging must separate \emph{permutation}
 misalignment, which is large but fixable, from \emph{gauge} misalignment which
 is smaller but invisible to re-basin and must be fixed in weight space.
@@ -319,14 +320,14 @@ unchanged at every point ($|\Delta\mathrm{CE}|<10^{-6}$).}
 \subsection{How accurate must permutation alignment be?}
 \label{sec:permacc}
 
-The two failure modes are orthogonal but not independent in practice: a merging
-pipeline usually applies a recovered permutation $\hat\pi$ that is \emph{almost}
-right. We simulate this directly. Let $\sigma_\pi=\hat\pi^{-1}\pi$ be the
-residual permutation and build a checkpoint in which the SwiGLU rows/columns are
-permuted by $\sigma_\pi$; this maps the function to itself, so the endpoint
-loss is unchanged, and the interpolation barrier now measures exactly the cost
-of the leftover misalignment. Fixing a fraction $f$ of indices and randomising
-the rest gives Fig.~\ref{fig:perm}.
+The two failure modes are orthogonal in principle, but not in practice: a merging
+pipeline applies a recovered permutation $\hat\pi$ that is \emph{almost} right.
+We simulate this directly. Let $\sigma_\pi=\hat\pi^{-1}\pi$ be the residual
+permutation and build a checkpoint in which the SwiGLU rows/columns are permuted
+by $\sigma_\pi$; this maps the function to itself, so the endpoint loss is
+unchanged, and the interpolation barrier now measures exactly the cost of the
+leftover misalignment. Fixing a fraction $f$ of indices and randomising the rest
+gives Fig.~\ref{fig:perm}.
 
 The curve is a collapse, not a slope. Barriers fall from $7.05$ nats at $f=0.25$
 (and $6.61$ at $f=0.5$) to $0.41$ at $f=0.75$, $0.19$ at $f=0.90$, $0.093$ at
@@ -423,10 +424,11 @@ Across eight blocks, $\Bmid$ is negative in $8/8$ cases
 the midpoint beats the chord. Relative to the base endpoint the midpoint lowers
 cross-entropy by $0.19\%$ ($0.005$ nats). A nine-point sweep on three blocks
 locates the minimum at $\alpha^\star=0.25$ in two blocks and $\alpha^\star=0.125$
-in the third (mean curve: $2.9091$ at $0.25$ against $2.9148$ at the base), and
-the coarse eight-block grid puts it at $0.25$ in $7/8$ blocks ($0.50$ in the
-eighth). The interior optimum is therefore real but shallow: between $0.2\%$ and
-$0.4\%$ of cross-entropy, with a wide flat basin from $\alpha=0.125$ to $0.375$.
+in the third (mean curve: $2.9091$ at $0.25$ against $2.9148$ at the base); on
+the coarser eight-block grid the minimum falls at $\alpha=0.25$ in $6/8$ blocks,
+at the base endpoint ($\alpha=0$) in one and at $\alpha=0.5$ in the other. The
+interior optimum is therefore real but shallow---$0.1\%$ to $0.4\%$ of
+cross-entropy---with a wide flat basin from $\alpha=0.125$ to $0.375$.
 Figure~\ref{fig:alpha} shows the profile: essentially flat from $\alpha=0$ to
 $\alpha=0.5$, then rising to the instruct endpoint, which is consistently
 \emph{worse} than the base model on this Wikipedia corpus ($+0.072$ nats on
@@ -448,10 +450,10 @@ concave.}
 The natural explanation for an interior optimum is logit calibration: if the
 instruct model is over-confident, a temperature-scaled blend would dominate both
 ends. We test it directly and it fails. Fitting a single global temperature to
-map the base logits onto the instruct logits gives $T=0.955$ with $R^2=-0.19$
-(i.e.\ worse than the identity) and $T=1.047$ with $R^2=+0.06$ in the reverse
-direction; a per-token temperature does not rescue it. Logit re-scaling cannot
-produce the observed order.
+map one model's logits onto the other's gives $T=0.955$ with $R^2=-0.19$ in one
+direction (worse than the identity) and $T=1.047$ with $R^2=+0.06$ in the other;
+a per-token temperature does not rescue it ($R^2=-0.31$ and $+0.09$). Logit
+re-scaling cannot produce the observed order.
 
 What does survive is an ensemble effect. On the $20\%$ of positions where the two
 models disagree in top-1 prediction, the midpoint is correct $+1.51$\,pp more

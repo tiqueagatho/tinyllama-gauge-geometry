@@ -110,6 +110,25 @@ def t1_summaries(recs):
     return table(["bloque", "α*", "CE(α*)", "CE(0)", "CE(1)", "Δ", "monótona"], rows) + "\n"
 
 
+def t1b_coarse(recs):
+    """Rejilla gruesa de 8 bloques: el par real base<->instruct."""
+    s = by(recs, "phase", "barrier_summary")
+    if not s:
+        return "_pendiente_\n"
+    rows = []
+    for r in s:
+        rows.append([r["block"], fmt(r["ce0"]), fmt(r["ce_mid"]), fmt(r["ce1"]),
+                     f"{r['B_mid']:+.4f}", fmt(r["top1_mid_minus_avg"], 3)])
+    b = [r["B_mid"] for r in s]
+    rows.append(["**media**", fmt(st.mean(r["ce0"] for r in s)),
+                 fmt(st.mean(r["ce_mid"] for r in s)), fmt(st.mean(r["ce1"] for r in s)),
+                 f"{st.mean(b):+.4f}", ""])
+    txt = table(["bloque", "CE(0) base", "CE(0.5)", "CE(1) instruct", "B_mid", "Δtop-1"], rows)
+    txt += (f"\n\nB_mid negativo en {sum(1 for x in b if x < 0)}/{len(b)} bloques "
+            f"(rango {min(b):+.4f} a {max(b):+.4f}).\n")
+    return txt
+
+
 # ------------------------------------------------------------------ T2
 def t2_dose(r3):
     rows = by(r3, "phase", "d1")
@@ -326,6 +345,8 @@ def main():
          t5_permutation(r1, r2)),
         ("Tabla 1. Base↔instruct: perfil CE(α) fino (D3)",
          t1_base_instruct(r3) + "\n" + t1_summaries(r3)),
+        ("Tabla 1b. Base↔instruct: rejilla gruesa de 8 bloques",
+         t1b_coarse(r1)),
         ("Tabla 7. Escalado de temperatura como explicación (H7, falsado)",
          t7_temperature(r2)),
         ("Tabla 8. Punto medio vs mejor extremo en tokens discrepantes (H6)",

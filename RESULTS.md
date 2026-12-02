@@ -85,6 +85,22 @@ Barrera de permutación (chat vs π(chat), π única): B_mid = **8.884** nats, t
 | wiki_Large_language_model.txt@1024 | 0.125 | 3.1437 | 3.1458 | 3.2849 | -0.0022 | no |
 | wiki_Linear_algebra.txt@0 | 0.250 | 2.9729 | 2.9801 | 3.0285 | -0.0072 | no |
 
+## Tabla 1b. Base↔instruct: rejilla gruesa de 8 bloques
+
+| bloque | CE(0) base | CE(0.5) | CE(1) instruct | B_mid | Δtop-1 |
+|:---|---:|---:|---:|---:|---:|
+| wiki_Large_language_model.txt@0 | 2.6183 | 2.6132 | 2.6883 | -0.0401 | 0.695 |
+| wiki_Large_language_model.txt@1024 | 3.1458 | 3.1657 | 3.2849 | -0.0497 | 0.050 |
+| wiki_Linear_algebra.txt@0 | 2.9801 | 2.9768 | 3.0285 | -0.0276 | 0.149 |
+| wiki_Linear_algebra.txt@1024 | 2.4425 | 2.4326 | 2.4944 | -0.0358 | 0.347 |
+| wiki_ann.txt@0 | 2.6854 | 2.6661 | 2.7325 | -0.0429 | 0.695 |
+| wiki_transformer.txt@0 | 2.7255 | 2.7208 | 2.8013 | -0.0426 | 0.744 |
+| wiki_Cross-entropy.txt@0 | 2.7879 | 2.7852 | 2.8418 | -0.0297 | 0.248 |
+| wiki_Perplexity.txt@0 | 2.8154 | 2.8189 | 2.9035 | -0.0406 | 0.893 |
+| **media** | 2.7751 | 2.7724 | 2.8469 | -0.0386 |  |
+
+B_mid negativo en 8/8 bloques (rango -0.0497 a -0.0276).
+
 ## Tabla 7. Escalado de temperatura como explicación (H7, falsado)
 
 | T ajustada | R² global | R² por token | MSE crudo | MSE con T |
