@@ -117,11 +117,10 @@ $z'=W\mathrm{diag}(1/\lambda)\,(\lambda\odot y)=z$. Nothing else in the network
 observes $g$ or $y$ separately: attention consumes $z$, and the residual stream
 is untouched. The transformation therefore has zero effect on the function, for
 any $\lambda>0$, independently at each of the $2\times L$ norm$\to$(attention,
-MLP) junctions. Note that the normalisation statistics are computed from $x$,
-not from $y$, so RMSNorm's global rescaling does not spoil the argument---this is
-the reason the symmetry survives in pre-norm transformers, whereas in a
-BatchNorm network the analogous rescaling also rescales the batch statistics
-\citep{li2018}.
+MLP) junctions. Note that the normalising denominator is computed from the
+pre-norm input $x$, never from $y$, so it does not see $\lambda$---this is why
+the symmetry survives in pre-norm transformers, whereas in a BatchNorm network
+the analogous rescaling also rescales the batch statistics \citep{li2018}.
 
 When the normalisation carries a bias---LayerNorm as in GPT-2, $y=\mathrm{LN}(x)
 \odot g+b$---the orbit is two-dimensional per channel: $(g,b,W)\mapsto
