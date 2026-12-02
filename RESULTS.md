@@ -101,6 +101,32 @@ Barrera de permutación (chat vs π(chat), π única): B_mid = **8.884** nats, t
 
 B_mid negativo en 8/8 bloques (rango -0.0497 a -0.0276).
 
+## Tabla 10. Control cruzado de arquitectura: GPT-2 (post-norm LayerNorm)
+
+Endpoint gauged (σ=ln2, 12 capas): ΔCE = 0.0e+00 (la función no cambia)
+
+Midpoint naive (dos endpoints = mismo modelo, uno gauged): B_mid = **0.3495** nats, top-1 27.58%
+
+Midpoint canonicalizado: B_mid = **0.0000** nats, top-1 28.97%
+
+| σ | ΔCE extremo | B_mid | top-1 | E[g]−1 |
+|:---|---:|---:|---:|---:|
+| 0.1000 | 0.0e+00 | 0.0007 | 28.87 | 0.0025 |
+| 0.2500 | 0.0e+00 | 0.0079 | 29.27 | 0.0160 |
+| 0.5000 | 0.0e+00 | 0.0838 | 29.07 | 0.0669 |
+| 0.6931 | 0.0e+00 | 0.3495 | 27.58 | 0.1362 |
+| 1.0000 | 0.0e+00 | 3.1918 | 8.83 | 0.3247 |
+
+Profundidad (σ=ln2):
+
+| capas | ΔCE extremo | B_mid |
+|:---|---:|---:|
+| 1 | 0.0e+00 | 0.0562 |
+| 4 | 0.0e+00 | 0.1543 |
+| 12 | 0.0e+00 | 0.3495 |
+
+Permutación del MLP: B_mid = **5.9819** nats, top-1 midpoint 1.79%
+
 ## Tabla 7. Escalado de temperatura como explicación (H7, falsado)
 
 | T ajustada | R² global | R² por token | MSE crudo | MSE con T |

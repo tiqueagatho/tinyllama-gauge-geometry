@@ -319,10 +319,46 @@ def write_latex():
         print("wrote paper/tables/tab_perm.tex")
 
 
+def t10_cross(r4):
+    if not r4:
+        return "_plan4.jsonl no encontrado_\n"
+    g0 = by(r4, "phase", "g0")
+    ce0 = g0[0]["ce"] if g0 else None
+    parts = []
+    g1 = {r["what"]: r for r in by(r4, "phase", "g1")}
+    if "endpoint_gauged" in g1:
+        parts.append(f"Endpoint gauged (σ=ln2, 12 capas): ΔCE = "
+                     f"{g1['endpoint_gauged']['dce']:.1e} (la función no cambia)")
+    if "naive_mid" in g1:
+        parts.append(f"Midpoint naive (dos endpoints = mismo modelo, uno gauged): "
+                     f"B_mid = **{g1['naive_mid']['B_mid']:.4f}** nats, "
+                     f"top-1 {g1['naive_mid']['top1']:.2f}%")
+    if "canon_mid" in g1:
+        parts.append(f"Midpoint canonicalizado: B_mid = "
+                     f"**{g1['canon_mid']['B_mid']:.4f}** nats, "
+                     f"top-1 {g1['canon_mid']['top1']:.2f}%")
+    dose = by(r4, "phase", "g2")
+    if dose:
+        out = [[f"{r['sigma']:.4f}", f"{r['dce_endpoint']:.1e}", fmt(r["B_mid"]),
+                fmt(r["top1_mid"], 2), fmt(r["g_mean"] - 1, 4)] for r in dose]
+        parts.append(table(["σ", "ΔCE extremo", "B_mid", "top-1", "E[g]−1"], out))
+    dep = by(r4, "phase", "g4")
+    if dep:
+        out = [[r["n_layers"], f"{r['dce_endpoint']:.1e}", fmt(r["B_mid"])] for r in dep]
+        parts.append("Profundidad (σ=ln2):\n\n" +
+                     table(["capas", "ΔCE extremo", "B_mid"], out))
+    perm = by(r4, "phase", "g3")
+    if perm:
+        parts.append(f"Permutación del MLP: B_mid = **{perm[0]['B_mid']:.4f}** nats, "
+                     f"top-1 midpoint {perm[0]['top1_mid']:.2f}%")
+    return "\n\n".join(parts) + "\n"
+
+
 def main():
     r1 = load("results.jsonl")
     r2 = load("plan2.jsonl")
     r3 = load("plan3.jsonl")
+    r4 = load("plan4.jsonl")
 
     if "--latex" in sys.argv:
         write_latex()
@@ -347,6 +383,8 @@ def main():
          t1_base_instruct(r3) + "\n" + t1_summaries(r3)),
         ("Tabla 1b. Base↔instruct: rejilla gruesa de 8 bloques",
          t1b_coarse(r1)),
+        ("Tabla 10. Control cruzado de arquitectura: GPT-2 (post-norm LayerNorm)",
+         t10_cross(r4)),
         ("Tabla 7. Escalado de temperatura como explicación (H7, falsado)",
          t7_temperature(r2)),
         ("Tabla 8. Punto medio vs mejor extremo en tokens discrepantes (H6)",
